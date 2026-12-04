@@ -1,4 +1,5 @@
-/**
+
+import { safeFetch } from '../net/safe-fetch';/**
  * lib/outreach/affiliate-detector.ts
  *
  * Détecte si une entreprise a déjà un PROGRAMME D'AFFILIATION / REFERRAL.
@@ -42,7 +43,7 @@ async function fetchText(url: string, timeoutMs: number): Promise<{ ok: boolean;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-        const res = await fetch(url, {
+        const res = await safeFetch(url, {
             method: 'GET',
             redirect: 'follow',
             signal: ctrl.signal,

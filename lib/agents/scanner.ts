@@ -16,6 +16,7 @@
 import { scanUrlForAioSignals, type AioScanResult } from '../aio-scanner';
 import { db } from '../db';
 import { AYOBOT_UA } from '../micro-agents/constants';
+import { safeFetch } from '../net/safe-fetch';
 
 // --- URL NORMALIZATION ---
 
@@ -76,7 +77,7 @@ export async function performScan(targetUrl: string): Promise<ScannerResult> {
         ];
         for (const sitemapUrl of sitemapUrls) {
             try {
-                const resp = await fetch(sitemapUrl, {
+                const resp = await safeFetch(sitemapUrl, {
                     method: 'HEAD',
                     headers: { 'User-Agent': AYOBOT_UA },
                     signal: AbortSignal.timeout(3000),
@@ -91,7 +92,7 @@ export async function performScan(targetUrl: string): Promise<ScannerResult> {
 
         // Check robots.txt
         try {
-            const robotsResp = await fetch(`${urlObj.origin}/robots.txt`, {
+            const robotsResp = await safeFetch(`${urlObj.origin}/robots.txt`, {
                 method: 'HEAD',
                 headers: { 'User-Agent': AYOBOT_UA },
                 signal: AbortSignal.timeout(3000),

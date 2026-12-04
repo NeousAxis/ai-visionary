@@ -12,6 +12,7 @@ import { detectSocial } from './detect-social';
 import { detectPedagogy } from './detect-pedagogy';
 import type { AllAgentResults, AgentEvent, AgentName, FetchResult, ServicesResult, LegalResult } from './types';
 import type { AyoExtract, Quality } from '../aio-score-engine';
+import { safeFetch } from '../net/safe-fetch';
 
 // --- Name cleaning ---
 
@@ -156,7 +157,7 @@ async function isSoftNotFound(baseUrl: string): Promise<boolean> {
   try {
     const u = new URL(baseUrl);
     u.pathname = '/_ayo_nonexistent_probe_9z7x';
-    const res = await fetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'manual', signal: AbortSignal.timeout(3500) });
+    const res = await safeFetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'manual', signal: AbortSignal.timeout(3500) });
     return res.status === 200;
   } catch {
     return false;
@@ -172,7 +173,7 @@ async function detectLegalPages(baseUrl: string): Promise<{ policies: string[]; 
       try {
         const u = new URL(baseUrl);
         u.pathname = p;
-        const res = await fetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'follow', signal: AbortSignal.timeout(3500) });
+        const res = await safeFetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'follow', signal: AbortSignal.timeout(3500) });
         if (!res.ok) continue;
         const text = (await res.text()).replace(/<[^>]+>/g, ' ');
         if (probe.kw.test(text)) {
@@ -710,7 +711,7 @@ Return ONLY a JSON array: ["keyword1", "keyword2", ...]`;
   try {
     const asrUrl = new URL(url);
     asrUrl.pathname = '/.ayo/asr.json';
-    const asrRes = await fetch(asrUrl.toString(), {
+    const asrRes = await safeFetch(asrUrl.toString(), {
       method: 'HEAD',
       headers: { 'User-Agent': AYOBOT_UA },
       signal: AbortSignal.timeout(3000),

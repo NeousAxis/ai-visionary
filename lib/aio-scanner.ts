@@ -2,6 +2,7 @@ import { db } from './db';
 import { isAllowedUrl } from './validators';
 import { AYOBOT_UA } from './micro-agents/constants';
 import type { SiteDetectionSignals } from './evidence-types';
+import { safeFetch } from './net/safe-fetch';
 
 export interface AioScanResult {
     url: string;
@@ -66,7 +67,7 @@ export async function scanUrlForAioSignals(targetUrl: string): Promise<AioScanRe
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout (Strict)
 
-        const response = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': AYOBOT_UA } });
+        const response = await safeFetch(url, { signal: controller.signal, headers: { 'User-Agent': AYOBOT_UA } });
         clearTimeout(timeoutId);
 
         if (response.ok) {
@@ -183,7 +184,7 @@ export async function scanUrlForAioSignals(targetUrl: string): Promise<AioScanRe
         try {
             const asrUrl = new URL(url);
             asrUrl.pathname = '/.ayo/asr.json';
-            const asrResponse = await fetch(asrUrl.toString(), { method: 'HEAD', headers: { 'User-Agent': AYOBOT_UA } });
+            const asrResponse = await safeFetch(asrUrl.toString(), { method: 'HEAD', headers: { 'User-Agent': AYOBOT_UA } });
 
             if (asrResponse.ok) {
                 result.hasAsrFile = true;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { checkUrlShape } from './net/safe-fetch';
 
 // ============================================================
 // Input Validation Schemas (Zod)
@@ -38,42 +39,17 @@ export const otpCodeSchema = z
     .string()
     .regex(/^\d{4,6}$/, 'Code OTP invalide (4-6 chiffres)');
 
-/** Check if a URL is safe (not SSRF) */
+/**
+ * Check if a URL is safe (not SSRF): scheme, literal IPs (any notation, IPv6 included)
+ * and reserved names. A public-looking name that RESOLVES to a private address is stopped
+ * by safeFetch() at connect time; this synchronous check cannot see DNS.
+ */
 export function isAllowedUrl(urlString: string): { allowed: boolean; reason?: string } {
     try {
-        const url = new URL(urlString);
-
-        // Block non-HTTP protocols
-        if (!['http:', 'https:'].includes(url.protocol)) {
-            return { allowed: false, reason: `Protocole interdit: ${url.protocol}` };
-        }
-
-        const hostname = url.hostname.toLowerCase();
-
-        // Block localhost
-        if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '0.0.0.0') {
-            return { allowed: false, reason: 'Localhost interdit' };
-        }
-
-        // Block private IP ranges
-        const ipMatch = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-        if (ipMatch) {
-            const [, a, b] = ipMatch.map(Number);
-            if (a === 10) return { allowed: false, reason: 'IP privee (10.x)' };
-            if (a === 172 && b >= 16 && b <= 31) return { allowed: false, reason: 'IP privee (172.16-31.x)' };
-            if (a === 192 && b === 168) return { allowed: false, reason: 'IP privee (192.168.x)' };
-            if (a === 169 && b === 254) return { allowed: false, reason: 'Metadata endpoint (169.254.x)' };
-            if (a === 0) return { allowed: false, reason: 'IP reservee (0.x)' };
-        }
-
-        // Block cloud metadata endpoints
-        if (hostname === 'metadata.google.internal' || hostname === 'metadata.google.com') {
-            return { allowed: false, reason: 'Cloud metadata interdit' };
-        }
-
+        checkUrlShape(new URL(urlString));
         return { allowed: true };
-    } catch {
-        return { allowed: false, reason: 'URL malformee' };
+    } catch (e) {
+        return { allowed: false, reason: e instanceof Error ? e.message : 'URL malformee' };
     }
 }
 

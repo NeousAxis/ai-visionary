@@ -82,6 +82,7 @@ function getStripe(): Stripe {
 
 
 import { AyoExtract } from '@/lib/aio-score-engine';
+import { safeFetch } from '@/lib/net/safe-fetch';
 
 export async function POST(req: Request) {
     // Rate limit: 15 requests/min per IP
@@ -645,7 +646,7 @@ export async function POST(req: Request) {
             let urlValidated = false;
             for (const variant of variants) {
                 try {
-                    const urlCheck = await fetch(variant, {
+                    const urlCheck = await safeFetch(variant, {
                         method: 'HEAD',
                         redirect: 'follow',
                         signal: AbortSignal.timeout(5000)
