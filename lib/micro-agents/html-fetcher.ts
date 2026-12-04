@@ -11,6 +11,7 @@ import { AYOBOT_UA, MIN_VISIBLE_TEXT } from './constants';
 
 import { isAllowedUrl } from '../validators';
 import type { FetchResult, UnreadableReason } from './types';
+import { safeFetch, guardPage } from '../net/safe-fetch';
 
 const MIN_TEXT = 300;
 
@@ -276,6 +277,7 @@ async function renderWithBrowser(url: string): Promise<{ html: string; finalUrl:
 
     try {
       const page = await browser.newPage();
+      await guardPage(page);
       await page.setUserAgent(AYOBOT_UA);
       const response = await page.goto(url, { waitUntil: 'networkidle2', timeout: 12000 });
 
@@ -331,7 +333,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchResult> {
     // Step 1: Fast fetch (raw HTML)
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
       signal: ctrl.signal,
       headers: { 'User-Agent': AYOBOT_UA },
       redirect: 'follow',

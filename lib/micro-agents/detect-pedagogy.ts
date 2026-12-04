@@ -5,6 +5,7 @@ import type { AgentRunOpts } from './llm-agent';
 import type { PedagogyResult, Quality } from './types';
 import { llmExtract, parseJson, LlmCallError } from './llm-agent';
 import { AYOBOT_UA } from './constants';
+import { safeFetch } from '../net/safe-fetch';
 
 // Common FAQ page paths, probed when no FAQ is found on the scanned page itself
 // (unlinked /faq, login-gated homepage with the real FAQ at a public /faq).
@@ -24,7 +25,7 @@ async function isSoftNotFound(baseUrl: string): Promise<boolean> {
   try {
     const u = new URL(baseUrl);
     u.pathname = '/_ayo_nonexistent_probe_9z7x';
-    const res = await fetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'manual', signal: AbortSignal.timeout(3500) });
+    const res = await safeFetch(u.toString(), { headers: { 'User-Agent': AYOBOT_UA }, redirect: 'manual', signal: AbortSignal.timeout(3500) });
     return res.status === 200;
   } catch {
     return false;
@@ -37,7 +38,7 @@ async function detectFaqPage(baseUrl: string): Promise<boolean> {
     try {
       const u = new URL(baseUrl);
       u.pathname = p;
-      const res = await fetch(u.toString(), {
+      const res = await safeFetch(u.toString(), {
         headers: { 'User-Agent': AYOBOT_UA },
         redirect: 'follow',
         signal: AbortSignal.timeout(4000),

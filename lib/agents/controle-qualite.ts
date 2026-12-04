@@ -8,6 +8,7 @@
  */
 
 import { AYOBOT_UA } from '../micro-agents/constants';
+import { safeFetch } from '../net/safe-fetch';
 
 export interface QCError {
     file: string;
@@ -858,7 +859,7 @@ export async function validateEvidenceUrl(url: string): Promise<{
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3000);
-        const response = await fetch(url, {
+        const response = await safeFetch(url, {
             method: 'HEAD',
             signal: controller.signal,
             redirect: 'follow',
